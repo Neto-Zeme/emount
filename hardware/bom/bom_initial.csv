@@ -1,0 +1,15 @@
+Ref,Qty,Value,Package,Description,Distributor,Part Number,Unit Price (€),Notes
+U1,1,RP2040,QFN-56 7x7mm,Dual-core Cortex-M0+ MCU with PIO,Mouser,358-SC0914(5),1.00,Bare die — needs external flash
+U2,1,W25Q16JV,SoIC-8,16 Mbit SPI NOR Flash (for RP2040),Mouser,454-W25Q16JVSNIQ,0.40,
+U3,1,PN532,Module or bare IC,NFC/RFID controller I2C/SPI,Mouser/Amazon,—,3.00–8.00,Module form factor for proto
+U4,1,AP2112K-3.3,SOT-23-5,300mA 3.3V LDO (if needed),Mouser,621-AP2112K-3.3TRG1,0.25,Only needed if not using module
+D1-4,4,PRTR5V0U2X,SOT-363,Dual ESD protection diode,Mouser,771-PRTR5V0U2X,0.20,For LCLK/DATA/RDY/ADC pins
+C1,2,10µF 10V,0805 ceramic,Bulk decoupling VBAT,—,—,0.05,
+C2,10,100nF 10V,0402 ceramic,Local decoupling,—,—,0.01,
+C3,2,22pF,0402 ceramic,Crystal load caps (if using crystal),—,—,0.01,
+R1,4,10kΩ,0402,Pull-up / divider resistors,—,—,0.01,
+J1,1,E-Mount contacts,Custom,Custom PCB spring contacts to E-Mount pins,—,—,—,DIY or harvested from donor adapter
+J2,1,Praktica B contacts,Custom,3-pin flex or pogo pin contact,—,—,—,
+J3,1,USB-C,Vertical SMD,Debug / firmware update port,Mouser,—,0.50,Optional
+NFC1,1,NTAG213,Round coil 40mm,NFC tag for lens ring (per lens),Various,—,0.50,Buy 10x
+NFC_Coil1,1,Custom coil,40mm OD ring,NFC reader antenna coil in adapter,—,—,—,Wind or order custom

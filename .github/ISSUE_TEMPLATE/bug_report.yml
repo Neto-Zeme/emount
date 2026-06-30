@@ -1,0 +1,36 @@
+name: Bug Report
+description: Report a firmware, hardware, or protocol behavior issue
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Firmware / E-Mount protocol emulation
+        - Firmware / NFC reading
+        - Firmware / Aperture ADC
+        - Hardware / PCB / Schematic
+        - Host tools
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened? What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Camera model, firmware version, MCU board, lens used

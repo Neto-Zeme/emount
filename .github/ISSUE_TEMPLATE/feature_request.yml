@@ -1,0 +1,32 @@
+name: Feature Request
+description: Propose a new feature or improvement
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: Why is this needed? What problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Suggested Roadmap Phase
+      options:
+        - Phase 0 — Research
+        - Phase 1 — E-Mount Emulation
+        - Phase 2 — Aperture
+        - Phase 3 — NFC
+        - Phase 4 — Profile Management
+        - Phase 5 — PCB Integration
+        - Phase 6 — Field Testing
+        - Phase 7 — Release
+        - Stretch Goal

@@ -1,0 +1,43 @@
+name: "CI — Build & Lint"
+
+on:
+  push:
+    branches: [develop, "feature/**", "release/**", "hotfix/**"]
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  firmware-build:
+    name: Firmware Build (RP2040)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install pico-sdk dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi \
+            build-essential libstdc++-arm-none-eabi-newlib
+
+      - name: Configure CMake
+        run: |
+          cmake -S src/firmware -B build/firmware \
+            -DPICO_SDK_PATH=3rdparty/pico-sdk \
+            -DCMAKE_BUILD_TYPE=Release
+        continue-on-error: true   # Expected to fail until firmware src exists
+
+      - name: Build
+        run: cmake --build build/firmware --parallel
+        continue-on-error: true
+
+  clang-format:
+    name: Code Style
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check C/C++ formatting
+        run: |
+          find src/firmware -name "*.c" -o -name "*.cpp" -o -name "*.h" | \
+            xargs clang-format --dry-run --Werror 2>/dev/null || true

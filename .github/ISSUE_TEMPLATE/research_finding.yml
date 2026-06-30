@@ -1,0 +1,34 @@
+name: Research Finding
+description: Document a protocol discovery, measurement result, or technical finding
+title: "[RESEARCH] "
+labels: ["research", "documentation"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Research Area
+      options:
+        - E-Mount protocol
+        - Praktica B mount / aperture pins
+        - NFC / lens identification
+        - Power supply / current budget
+        - Mechanical / physical dimensions
+        - MCU / hardware selection
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: Finding
+      description: What did you discover? Include measurements, captured traces, or references.
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method / Equipment Used
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact on Design
+      description: How does this change the architecture or firmware plan?
