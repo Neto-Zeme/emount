@@ -121,7 +121,7 @@ static void emount_bus_loop(PIO pio, uint sm_rx, uint sm_tx)
          */
         (void)cmd;
         (void)resp_buf;
-        (void)build_lens_descriptor_response;
+        (void)&build_lens_descriptor_response; /* suppress unused-function until Phase 1 */
 
         critical_section_enter_blocking(&s_cs);
         s_state.active = true;

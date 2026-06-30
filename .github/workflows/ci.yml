@@ -24,13 +24,12 @@ jobs:
       - name: Configure CMake
         run: |
           cmake -S src/firmware -B build/firmware \
+            -DPICO_BOARD=pico \
             -DPICO_SDK_PATH=3rdparty/pico-sdk \
             -DCMAKE_BUILD_TYPE=Release
-        continue-on-error: true   # Expected to fail until firmware src exists
 
       - name: Build
         run: cmake --build build/firmware --parallel
-        continue-on-error: true
 
   clang-format:
     name: Code Style

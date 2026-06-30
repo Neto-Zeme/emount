@@ -97,9 +97,15 @@ bool profile_save_all(const lens_profile_t *profiles, uint8_t count)
     uint32_t irq = save_and_disable_interrupts();
 
     flash_range_erase(PROFILE_FLASH_OFFSET, FLASH_SECTOR_SIZE);
+
+    /* flash_range_program requires count to be a multiple of FLASH_PAGE_SIZE. */
+    static const size_t aligned_size =
+        (sizeof(profile_store_t) + FLASH_PAGE_SIZE - 1u)
+        & ~(size_t)(FLASH_PAGE_SIZE - 1u);
+
     flash_range_program(PROFILE_FLASH_OFFSET,
                         (const uint8_t *)&new_store,
-                        sizeof(new_store));
+                        aligned_size);
 
     restore_interrupts(irq);
 
