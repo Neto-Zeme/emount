@@ -1,0 +1,110 @@
+; emount_pio.pio — Sony E-Mount SPI-like bus: PIO state machine
+;
+; The camera (master) drives LCLK at ~1 MHz.  DATA is half-duplex: camera
+; drives DATA while sending commands; we (lens) drive DATA during responses.
+; RDY is our output: we assert it to tell the camera we have data ready.
+;
+; ⚠️  EVERYTHING below marked TODO requires values from the Phase 0 logic-
+;     analyser capture before this program will work correctly.
+;
+; Preliminary pin assignments (update to match schematic):
+;   GP0  = LCLK  (input,  camera drives)
+;   GP1  = DATA  (bidirectional, controlled by DATA_DIR_PIN)
+;   GP2  = RDY   (output, we drive, active-low or active-high: TODO)
+;
+; Clock polarity / phase: TODO — assume CPOL=0 CPHA=0 (sample rising) for now.
+; Bit order: TODO — assume MSB first.
+
+; ---------------------------------------------------------------------------
+; Program: emount_rx
+; Receives one byte from camera on DATA, sampled on rising LCLK.
+; Pushes received byte to RX FIFO.
+; ---------------------------------------------------------------------------
+.program emount_rx
+.define public LCLK_PIN 0  ; TODO: set in application
+.define public DATA_PIN 1  ; TODO: set in application
+
+.wrap_target
+    ; Wait for the camera to drive DATA low — interpreted as start-of-frame.
+    ; TODO: verify this matches actual protocol start condition.
+    wait 0 pin DATA_PIN
+
+    set x, 7               ; 8 bits per byte
+rx_bit_loop:
+    wait 0 pin LCLK_PIN    ; Wait LCLK low
+    wait 1 pin LCLK_PIN    ; Wait LCLK rising edge — sample point
+    in   pins, 1           ; Sample DATA into ISR (1 bit)
+    jmp  x-- rx_bit_loop
+
+    push noblock           ; Push byte to RX FIFO (noblock: drop if full)
+.wrap
+
+% c-sdk {
+static inline void emount_rx_program_init(PIO pio, uint sm, uint offset,
+                                          uint lclk_pin, uint data_pin)
+{
+    pio_sm_config c = emount_rx_program_get_default_config(offset);
+
+    /* IN base = DATA_PIN, 1 pin wide */
+    sm_config_set_in_pins(&c, data_pin);
+    sm_config_set_in_shift(&c, false, true, 8); /* shift left, autopush at 8 bits */
+
+    /* JMP PIN = LCLK for the wait instructions */
+    sm_config_set_jmp_pin(&c, lclk_pin);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}
+
+; ---------------------------------------------------------------------------
+; Program: emount_tx
+; Transmits one byte from TX FIFO to camera on DATA, clocked by LCLK.
+; Asserts RDY before first bit, de-asserts after last bit.
+;
+; TODO: verify direction control — does DATA need to be tristated between
+;       camera TX and lens TX, or is it open-collector with pull-up?
+; ---------------------------------------------------------------------------
+.program emount_tx
+.define public LCLK_PIN 0  ; TODO
+.define public DATA_PIN 1  ; TODO
+.define public RDY_PIN  2  ; TODO
+
+.side_set 1                ; side-set controls RDY pin (1 pin)
+
+.wrap_target
+    pull block             side 0  ; Wait for byte in TX FIFO; RDY de-asserted
+    set  pindirs, 1        side 0  ; Drive DATA as output
+    set  x, 7             side 1  ; 8 bits; assert RDY
+
+tx_bit_loop:
+    wait 0 pin LCLK_PIN   side 1  ; Wait LCLK low
+    out  pins, 1          side 1  ; Output MSB of OSR onto DATA
+    wait 1 pin LCLK_PIN   side 1  ; Wait LCLK high (camera samples DATA)
+    jmp  x-- tx_bit_loop  side 1
+
+    set  pindirs, 0       side 0  ; Release DATA (tristate / input)
+    ; RDY de-asserted via side 0 on next pull
+.wrap
+
+% c-sdk {
+static inline void emount_tx_program_init(PIO pio, uint sm, uint offset,
+                                          uint lclk_pin, uint data_pin,
+                                          uint rdy_pin)
+{
+    pio_sm_config c = emount_tx_program_get_default_config(offset);
+
+    sm_config_set_out_pins(&c, data_pin, 1);
+    sm_config_set_set_pins(&c, data_pin, 1);   /* for PINDIRS control */
+    sm_config_set_sideset_pins(&c, rdy_pin);
+    sm_config_set_in_pins(&c, lclk_pin);
+    sm_config_set_out_shift(&c, false, false, 8); /* shift left, no autopull */
+
+    pio_gpio_init(pio, data_pin);
+    pio_gpio_init(pio, rdy_pin);
+    gpio_set_dir(rdy_pin, GPIO_OUT);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}
