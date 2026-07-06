@@ -1,0 +1,32 @@
+# Enforce LF line endings for all text files regardless of OS.
+# This prevents CRLF issues with pioasm (.pio files) and the ARM toolchain.
+* text=auto eol=lf
+
+# Source
+*.c             text eol=lf
+*.h             text eol=lf
+*.cpp           text eol=lf
+*.pio           text eol=lf
+
+# Build system
+CMakeLists.txt  text eol=lf
+*.cmake         text eol=lf
+
+# CI / config
+*.yml           text eol=lf
+*.yaml          text eol=lf
+*.json          text eol=lf
+*.csv           text eol=lf
+*.gitattributes text eol=lf
+*.gitignore     text eol=lf
+.clang-format   text eol=lf
+
+# Documentation
+*.md            text eol=lf
+
+# Binary — never touch line endings
+*.uf2           binary
+*.elf           binary
+*.bin           binary
+*.hex           binary
+*.a             binary
